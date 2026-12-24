@@ -1,0 +1,45 @@
+contract ProofRelay {
+ param relay_key: address;
+ param recovery_key: address;
+ param recover_at: u64;
+ param bounty_pool: u64;
+ param stage_bounty: u64;
+ param max_fee: u64;
+ param final_stage: u64;
+
+ const last_open_stage: u64 = final_stage - 1;
+
+ state stage: u64 = 0;
+ state remaining: u64 = bounty_pool;
+
+ policy {
+ claim_authority = relay_key;
+ recovery_authority = recovery_key;
+ claim_recipient = relay_key;
+ recovery_recipient = recovery_key;
+ deadline_height = recover_at;
+ max_fee_micronoid = max_fee;
+ max_payout_micronoid = stage_bounty;
+ min_retained_micronoid = 0;
+ claim_can_continue = true;
+ claim_can_close = false;
+ recovery_can_continue = false;
+ recovery_can_close = true;
+ unrestricted_payout_recipient = true;
+ }
+
+ call {
+ when !terminal {
+ require stage <= last_open_stage;
+ require payout == stage_bounty;
+ remaining -= payout + fee;
+ stage += 1;
+ }
+ when terminal {
+ require stage == final_stage;
+ }
+ }
+
+ ensures stage >= old(stage);
+ ensures remaining <= old(remaining);
+}
