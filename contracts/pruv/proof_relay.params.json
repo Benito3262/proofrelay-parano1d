@@ -1,0 +1,9 @@
+{
+  "relay_key": "o1relayauthority0000000000000000000000000001",
+  "recovery_key": "o1relayrecovery00000000000000000000000000001",
+  "recover_at": "420000",
+  "bounty_pool": "25000000",
+  "stage_bounty": "4000000",
+  "max_fee": "250000",
+  "final_stage": "5"
+}
